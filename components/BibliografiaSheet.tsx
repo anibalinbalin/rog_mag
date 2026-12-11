@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { Scroll } from "@silk-hq/components";
 import { SheetWithDepth } from "@/components/SheetWithDepth";
 
 export type BibliografiaSheetProps = {
@@ -62,9 +61,7 @@ export default function BibliografiaSheet({
           <SheetWithDepth.Backdrop />
           <SheetWithDepth.Content>
             <div className="relative h-full">
-              {/* Dismiss — top right, matching the mockup. Wrapped in an
-                  absolute div because Silk's base styles set the Trigger itself
-                  to position:relative (which would override a Tailwind class). */}
+              {/* Dismiss — top right, matching the mockup. */}
               <div className="absolute right-4 top-4 z-10 sm:right-8 sm:top-8">
                 <SheetWithDepth.Trigger
                   action="dismiss"
@@ -86,82 +83,78 @@ export default function BibliografiaSheet({
                 </SheetWithDepth.Trigger>
               </div>
 
-              <Scroll.Root className="h-full">
-                <Scroll.View className="h-full" scrollGestureTrap={{ yEnd: true }}>
-                  <Scroll.Content>
-                    <div className="mx-auto max-w-4xl px-6 pb-20 pt-20 sm:px-10 sm:pt-24">
-                      {/* Header: portrait + name side by side */}
-                      <div className="grid gap-8 sm:grid-cols-[22rem_1fr] sm:gap-12">
-                        <div
-                          className={`relative aspect-[3/4] w-full overflow-hidden rounded-sm bg-paper-cream sm:w-[22rem] ${
-                            photo ? "" : "border border-dashed border-line"
-                          }`}
-                        >
-                          {photo ? (
-                            <Image
-                              src={photo}
-                              alt={photoAlt}
-                              fill
-                              sizes="352px"
-                              className="object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-ink-muted/70">
-                              <svg
-                                width="40"
-                                height="40"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth={1.5}
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                              >
-                                <rect x="3" y="3" width="18" height="18" rx="2" />
-                                <circle cx="9" cy="9" r="1.6" />
-                                <path d="M21 15l-5-5L5 21" />
-                              </svg>
-                              <span className="text-[0.7rem] uppercase tracking-[0.2em]">
-                                Imagen
-                              </span>
-                            </div>
-                          )}
+              <SheetWithDepth.Scroll className="h-full">
+                <div className="mx-auto max-w-4xl px-6 pb-20 pt-20 sm:px-10 sm:pt-24">
+                  {/* Header: portrait + name side by side */}
+                  <div className="grid gap-8 sm:grid-cols-[22rem_1fr] sm:gap-12">
+                    <div
+                      className={`relative aspect-[3/4] w-full overflow-hidden rounded-sm bg-paper-cream sm:w-[22rem] ${
+                        photo ? "" : "border border-dashed border-line"
+                      }`}
+                    >
+                      {photo ? (
+                        <Image
+                          src={photo}
+                          alt={photoAlt}
+                          fill
+                          sizes="352px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-ink-muted/70">
+                          <svg
+                            width="40"
+                            height="40"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={1.5}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <circle cx="9" cy="9" r="1.6" />
+                            <path d="M21 15l-5-5L5 21" />
+                          </svg>
+                          <span className="text-[0.7rem] uppercase tracking-[0.2em]">
+                            Imagen
+                          </span>
                         </div>
-
-                        <div className="flex flex-col justify-start">
-                          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-muted">
-                            {eyebrow}
-                          </p>
-                          <SheetWithDepth.Title className="mt-4 font-serif text-3xl font-bold leading-tight text-ink sm:text-4xl">
-                            {name}
-                            {years ? (
-                              <>
-                                <br />
-                                {years}
-                              </>
-                            ) : null}
-                          </SheetWithDepth.Title>
-                        </div>
-                      </div>
-
-                      {/* Body: full width below */}
-                      <div className="mt-10 space-y-4 text-base leading-relaxed text-ink-soft">
-                        {body.map((paragraph, i) =>
-                          /^1\.\s/.test(paragraph) && paragraph.includes("<br>") ? (
-                            <NumberedList key={i} html={paragraph} />
-                          ) : (
-                            <p
-                              key={i}
-                              dangerouslySetInnerHTML={{ __html: paragraph }}
-                            />
-                          )
-                        )}
-                      </div>
+                      )}
                     </div>
-                  </Scroll.Content>
-                </Scroll.View>
-              </Scroll.Root>
+
+                    <div className="flex flex-col justify-start">
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-muted">
+                        {eyebrow}
+                      </p>
+                      <SheetWithDepth.Title className="mt-4 font-serif text-3xl font-bold leading-tight text-ink sm:text-4xl">
+                        {name}
+                        {years ? (
+                          <>
+                            <br />
+                            {years}
+                          </>
+                        ) : null}
+                      </SheetWithDepth.Title>
+                    </div>
+                  </div>
+
+                  {/* Body: full width below */}
+                  <div className="mt-10 space-y-4 text-base leading-relaxed text-ink-soft">
+                    {body.map((paragraph, i) =>
+                      /^1\.\s/.test(paragraph) && paragraph.includes("<br>") ? (
+                        <NumberedList key={i} html={paragraph} />
+                      ) : (
+                        <p
+                          key={i}
+                          dangerouslySetInnerHTML={{ __html: paragraph }}
+                        />
+                      )
+                    )}
+                  </div>
+                </div>
+              </SheetWithDepth.Scroll>
             </div>
           </SheetWithDepth.Content>
         </SheetWithDepth.View>
