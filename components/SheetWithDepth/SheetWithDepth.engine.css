@@ -84,6 +84,7 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior-x: contain;
+    outline: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

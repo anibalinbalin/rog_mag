@@ -291,6 +291,8 @@ function viewOf(node: HTMLElement | null) {
   return node?.closest<HTMLElement>(".SheetWithDepth-view") ?? null;
 }
 
+const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
+
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]';
 const NO_DRAG = 'a,button,input,textarea,select,label,summary,[contenteditable="true"],[role="slider"],.SheetWithDepth-scroll,[data-sheet-no-drag]';
 
@@ -395,7 +397,8 @@ function Content({ className, ref, children, ...silkProps }:
     travelled.current = false;
     leaving.current = false;
     paint();
-    panel.focus({ preventScroll: true });
+    // Focus the scroll region if there is one, so scroll keys move the content.
+    (panel.querySelector<HTMLElement>("[data-sheet-scroll]") ?? panel).focus({ preventScroll: true });
     const rise = () => {
       if (!leaving.current && node.scrollTop < openOffset() - 1) scrollToOffset(openOffset(), live.current.options.skipEnter);
     };
@@ -416,12 +419,23 @@ function Content({ className, ref, children, ...silkProps }:
         if (allowsDismiss(options.onEscapeKeyDown, event)) sheet.setOpen(false);
         return;
       }
+      if (SCROLL_KEYS.has(event.key) && view.contains(target) && !event.defaultPrevented) {
+        const el = target as HTMLElement;
+        const typing = el.closest('input,textarea,select,[contenteditable="true"]');
+        const activates = event.key === " " && el.closest("button,a,summary,[role=button]");
+        const down = event.key === "ArrowDown" || event.key === "PageDown" || event.key === "End" || (event.key === " " && !event.shiftKey);
+        // Keys that would reach the sheet's own scroller would drag it closed.
+        if (!typing && !activates && !innerScroller(target, node, down)) event.preventDefault();
+        return;
+      }
       if (event.key === "Tab" && view.contains(target)) {
         const items = [...view.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(el => el.offsetParent !== null);
         if (!items.length) { event.preventDefault(); return; }
-        const first = items[0]!, last = items[items.length - 1]!;
-        if (event.shiftKey && (target === first || target === panel)) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && target === last) { event.preventDefault(); first.focus(); }
+        // Wrap at either end, also when focus sits on a non-tabbable spot (the panel, a scroll region).
+        const before = items.filter(el => el.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const after = items.filter(el => el !== target && !before.includes(el));
+        if (event.shiftKey && !before.length) { event.preventDefault(); items[items.length - 1]!.focus(); }
+        else if (!event.shiftKey && !after.length) { event.preventDefault(); items[0]!.focus(); }
       }
     };
     node.addEventListener("scrollend", onScrollEnd);
@@ -463,8 +477,18 @@ function Content({ className, ref, children, ...silkProps }:
     const skip = live.current.options.skipExit || reducedMotion();
     const exit = node.animate([{ translate: "0 0" }, { translate: "0 100dvh" }],
       { duration: skip ? 0 : 300, easing: "cubic-bezier(.4,0,.75,.4)", fill: "forwards" });
-    exit.onfinish = () => finishExit();
-    return () => { exit.onfinish = null; };
+    let finished = false;
+    exit.onfinish = () => { finished = true; finishExit(); };
+    return () => {
+      exit.onfinish = null;
+      if (finished) return;
+      // Presented again before the exit finished: put the sheet back.
+      exit.cancel();
+      delete view.dataset.exiting;
+      under?.removeAttribute("data-sheet-releasing");
+      leaving.current = false;
+      scrollToOffset(openOffset());
+    };
   }, [exiting, finishExit]);
 
   const swipe = options.swipeDismissal;
@@ -539,7 +563,7 @@ function Handle({ className, ...silkProps }: ComponentPropsWithRef<"div"> & { ac
 
 /** A region that scrolls inside the sheet. Pulling down from its top moves the sheet. */
 function Scroll({ className, ...props }: ComponentPropsWithRef<"div">) {
-  return <div data-sheet-scroll="" {...props} className={cx("SheetWithDepth-scroll", className)} />;
+  return <div data-sheet-scroll="" tabIndex={-1} {...props} className={cx("SheetWithDepth-scroll", className)} />;
 }
 
 export const SheetWithDepthStack = { Root: StackRoot, Outlet };
