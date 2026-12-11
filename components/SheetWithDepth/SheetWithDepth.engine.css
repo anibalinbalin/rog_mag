@@ -1,0 +1,93 @@
+/* Sheet with depth. In the components layer so a project's own unlayered
+   rules, and Tailwind utilities, always win.
+
+   Hooks a project can set:
+     --sheet-with-depth-top     gap above a fully open sheet
+     --sheet-with-depth-dim     backdrop opacity when fully open
+   The engine writes --travel (0..1, on the view) and --depth (0..1, on
+   whatever recedes underneath, which also gets [data-sheet-depth]). */
+@layer components {
+  html:has(.SheetWithDepth-view) { overflow: hidden; }
+
+  /* What recedes. Transformed only while a sheet is up, so position: fixed
+     children behave normally at rest. */
+  .SheetWithDepth-outlet[data-sheet-depth] {
+    transform-origin: 50% var(--sheet-with-depth-origin-y, 0px);
+    transform: translateY(calc(9px * var(--depth, 0))) scale(calc(1 - .088 * var(--depth, 0)));
+    border-radius: calc(24px * var(--depth, 0));
+    overflow: clip;
+  }
+  .SheetWithDepth-content[data-sheet-depth] {
+    transform-origin: 50% 0;
+    transform: translateY(calc(-12px * var(--depth, 0))) scale(calc(1 - .088 * var(--depth, 0)));
+    filter: brightness(calc(1 - .18 * var(--depth, 0)));
+  }
+  [data-sheet-depth][data-sheet-releasing] {
+    transition: transform .3s ease, filter .3s ease, border-radius .3s ease;
+  }
+
+  .SheetWithDepth-view {
+    --travel: 0;
+    --sheet-with-depth-top: max(2.6dvh, env(safe-area-inset-top, 0px));
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+  }
+  .SheetWithDepth-backdrop {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: calc(var(--sheet-with-depth-dim, .34) * var(--travel));
+    pointer-events: none;
+  }
+  .SheetWithDepth-view[data-exiting] .SheetWithDepth-backdrop { opacity: 0; transition: opacity .3s ease; }
+
+  .SheetWithDepth-scroller {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+  }
+  .SheetWithDepth-scroller::-webkit-scrollbar { display: none; }
+  .SheetWithDepth-scroller[data-dragging] { scroll-snap-type: none; user-select: none; }
+  .SheetWithDepth-view[data-swipe-dismissal="false"] .SheetWithDepth-scroller { overflow-y: hidden; }
+
+  .SheetWithDepth-travel { height: 100%; scroll-snap-align: start; }
+
+  .SheetWithDepth-content {
+    position: relative;
+    box-sizing: border-box;
+    height: calc(100% - var(--sheet-with-depth-top));
+    display: grid;
+    scroll-snap-align: end;
+    outline: none;
+  }
+  .SheetWithDepth-innerContent {
+    min-height: 0;
+    height: 100%;
+    overflow: clip;
+    border-radius: 24px 24px 0 0;
+    background: #fff;
+  }
+
+  .SheetWithDepth-handle {
+    width: 44px;
+    height: 5px;
+    border-radius: 999px;
+    margin: 12px auto 8px;
+    background: rgb(0 0 0 / .18);
+  }
+
+  .SheetWithDepth-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-sheet-depth][data-sheet-releasing],
+    .SheetWithDepth-view[data-exiting] .SheetWithDepth-backdrop { transition: none; }
+  }
+}

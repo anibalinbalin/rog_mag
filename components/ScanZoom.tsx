@@ -181,9 +181,10 @@ export default function ScanZoom({
         </button>
       </div>
 
-      {/* Viewport — gestures here stay local (don't reach Silk's sheet swipe). */}
+      {/* Viewport — gestures here stay local (don't reach the sheet's swipe):
+          pointer events stop here, and touch can pinch but not pan the sheet. */}
       <div
-        className="relative flex flex-1 items-center justify-center overflow-hidden p-3 sm:p-6"
+        className="relative flex flex-1 touch-pinch-zoom items-center justify-center overflow-hidden p-3 sm:p-6"
         onPointerDown={(e) => e.stopPropagation()}
       >
         <motion.div

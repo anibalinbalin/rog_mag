@@ -244,7 +244,7 @@ export default function ScrollMapClient({
       gsap.set(pov, { svgOrigin: "0 0", x: 750, y: 750, scale: WIDE_SCALE });
 
       // Pin the map across the whole section (hero + épocas). Embedded inside a
-      // page wrapped by a transformed ancestor (e.g. /80-años's Silk depth
+      // page wrapped by a transformed ancestor (e.g. /80-años's sheet-with-depth
       // shell, whose outlet has will-change:transform), a position:fixed pin is
       // positioned relative to THAT ancestor, not the viewport, and drifts off
       // screen — so pin by transform there. Standalone keeps the cheaper fixed pin.
