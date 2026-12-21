@@ -2,7 +2,6 @@
 
 import { useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { Scroll } from "@silk-hq/components";
 import { SheetWithDepth } from "@/components/SheetWithDepth";
 import ScanZoom from "@/components/ScanZoom";
 import type { ArchivoYear } from "@/lib/archivo";
@@ -450,8 +449,7 @@ export default function PublicacionesArchivo({ years }: { years: ArchivoYear[] }
           magazine slides its tapa + sumario scans up over the page (which
           recedes). The spread is the overview; tapping a page opens a focused
           zoom viewer (ScanZoom) built for older readers. Dismiss via the X, the
-          backdrop, swipe-down, or Esc. Depth recede binds to the page's
-          DepthShell Outlet (forComponent="closest"). */}
+          backdrop, swipe-down, or Esc. The page's DepthShell Outlet recedes. */}
       <SheetWithDepth.Root
         presented={!!viewing}
         onPresentedChange={(open) => {
@@ -479,61 +477,57 @@ export default function PublicacionesArchivo({ years }: { years: ArchivoYear[] }
                   </div>
                 )}
 
-                <Scroll.Root className="h-full">
-                  <Scroll.View className="h-full" scrollGestureTrap={{ yEnd: true }}>
-                    <Scroll.Content>
-                      <div className="px-5 pb-16 pt-16 sm:px-8 sm:pt-20">
-                        {viewing && (
-                          <>
-                            <p className="text-center text-xs uppercase tracking-widest text-ink-muted">
-                              Sociedades Anónimas · {viewing.label} {viewing.year}
-                            </p>
-                            <SheetWithDepth.Title className="mt-2 text-center font-serif text-2xl text-ink sm:text-3xl">
-                              {viewing.sumarios.length > 1 ? "Tapa y sumarios" : "Tapa y sumario"}
-                            </SheetWithDepth.Title>
-                            <p className="mt-3 text-center text-sm text-ink-muted">
-                              Tocá una página para ampliarla y leerla cómodo.
-                            </p>
-                            <div className="mx-auto mt-8 flex max-w-5xl flex-col items-start gap-8 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-10">
-                              {[
-                                { label: "Tapa", src: viewing.cover },
-                                ...viewing.sumarios.map((src, i) => ({
-                                  label: viewing.sumarios.length > 1 ? `Sumario ${i + 1}` : "Sumario",
-                                  src,
-                                })),
-                              ].map((p, idx) => (
-                                <figure key={idx} className="w-full sm:w-1/2 sm:max-w-[420px]">
-                                  <button
-                                    type="button"
-                                    onClick={() => setZoomPage(idx)}
-                                    aria-label={`Ampliar ${p.label.toLowerCase()} — Sociedades Anónimas ${viewing.label} ${viewing.year}`}
-                                    className="group relative block w-full cursor-zoom-in overflow-hidden rounded-sm bg-paper-cream shadow-lg transition-shadow hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
-                                  >
-                                    <Image
-                                      src={p.src}
-                                      alt={`${p.label} — Sociedades Anónimas ${viewing.label} ${viewing.year}`}
-                                      width={729}
-                                      height={1000}
-                                      sizes="(min-width: 640px) 420px, 100vw"
-                                      className="h-auto w-full"
-                                    />
-                                    <span className="pointer-events-none absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-sm bg-paper/95 px-4 py-2 text-sm font-medium text-ink shadow-md ring-1 ring-black/5 transition-transform group-hover:scale-105">
-                                      <MagnifyPlusIcon />
-                                      Ampliar
-                                    </span>
-                                  </button>
-                                  <figcaption className="mt-3 text-center text-xs uppercase tracking-widest text-ink-muted">
-                                    {p.label}
-                                  </figcaption>
-                                </figure>
-                              ))}
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    </Scroll.Content>
-                  </Scroll.View>
-                </Scroll.Root>
+                <SheetWithDepth.Scroll className="h-full">
+                  <div className="px-5 pb-16 pt-16 sm:px-8 sm:pt-20">
+                    {viewing && (
+                      <>
+                        <p className="text-center text-xs uppercase tracking-widest text-ink-muted">
+                          Sociedades Anónimas · {viewing.label} {viewing.year}
+                        </p>
+                        <SheetWithDepth.Title className="mt-2 text-center font-serif text-2xl text-ink sm:text-3xl">
+                          {viewing.sumarios.length > 1 ? "Tapa y sumarios" : "Tapa y sumario"}
+                        </SheetWithDepth.Title>
+                        <p className="mt-3 text-center text-sm text-ink-muted">
+                          Tocá una página para ampliarla y leerla cómodo.
+                        </p>
+                        <div className="mx-auto mt-8 flex max-w-5xl flex-col items-start gap-8 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-10">
+                          {[
+                            { label: "Tapa", src: viewing.cover },
+                            ...viewing.sumarios.map((src, i) => ({
+                              label: viewing.sumarios.length > 1 ? `Sumario ${i + 1}` : "Sumario",
+                              src,
+                            })),
+                          ].map((p, idx) => (
+                            <figure key={idx} className="w-full sm:w-1/2 sm:max-w-[420px]">
+                              <button
+                                type="button"
+                                onClick={() => setZoomPage(idx)}
+                                aria-label={`Ampliar ${p.label.toLowerCase()} — Sociedades Anónimas ${viewing.label} ${viewing.year}`}
+                                className="group relative block w-full cursor-zoom-in overflow-hidden rounded-sm bg-paper-cream shadow-lg transition-shadow hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+                              >
+                                <Image
+                                  src={p.src}
+                                  alt={`${p.label} — Sociedades Anónimas ${viewing.label} ${viewing.year}`}
+                                  width={729}
+                                  height={1000}
+                                  sizes="(min-width: 640px) 420px, 100vw"
+                                  className="h-auto w-full"
+                                />
+                                <span className="pointer-events-none absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-sm bg-paper/95 px-4 py-2 text-sm font-medium text-ink shadow-md ring-1 ring-black/5 transition-transform group-hover:scale-105">
+                                  <MagnifyPlusIcon />
+                                  Ampliar
+                                </span>
+                              </button>
+                              <figcaption className="mt-3 text-center text-xs uppercase tracking-widest text-ink-muted">
+                                {p.label}
+                              </figcaption>
+                            </figure>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </SheetWithDepth.Scroll>
 
                 {/* Focused, elderly-friendly zoom for the chosen page. Keyed so
                     switching tapa↔sumario remounts clean (fresh zoom + pan). */}

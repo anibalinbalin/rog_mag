@@ -1,13 +1,11 @@
 .SheetWithDepth-outlet {
   min-height: 100svh;
   background: var(--color-paper);
-  transform-origin: 50% 0;
   will-change: transform, border-radius;
 }
 
 .SheetWithDepth-view {
   z-index: 1;
-  height: calc(var(--silk-100-lvh-dvh-pct) + 56px);
 }
 
 .SheetWithDepth-backdrop {
@@ -16,7 +14,6 @@
 
 .SheetWithDepth-content {
   box-sizing: border-box;
-  height: calc(var(--silk-100-lvh-dvh-pct) - 24px + env(safe-area-inset-bottom, 0px));
   background: transparent;
   display: grid;
   padding: 0;

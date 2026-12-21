@@ -3,7 +3,6 @@ import { Inter, Crimson_Pro } from "next/font/google";
 import DevDials from "@/components/DevDials";
 import ViewTransitionCommit from "@/components/ViewTransitionCommit";
 import "./globals.css";
-import "@silk-hq/components/unlayered-styles.css";
 
 const inter = Inter({
   subsets: ["latin"],
